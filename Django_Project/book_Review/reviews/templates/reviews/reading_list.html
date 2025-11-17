@@ -1,0 +1,19 @@
+{% extends 'reviews/base.html' %}
+{% block title %}My Reading List{% endblock %}
+{% block content %}
+  <h2>{{ reading_list.name }}</h2>
+  <ul>
+    {% for book in reading_list.books.all %}
+      <li>
+        <a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a>
+        <form method="post" style="display:inline">
+          {% csrf_token %}
+          <input type="hidden" name="book_id" value="{{ book.pk }}">
+          <button class="btn small">Remove</button>
+        </form>
+      </li>
+    {% empty %}
+      <li>No books in your list yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

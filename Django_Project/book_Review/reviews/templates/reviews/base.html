@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Book Club - {% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'reviews/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container">
+            <div class="nav-left">
+            <h1><a href="{% url 'home' %}" class="logo brand-text">📚 BookClub</a></h1>
+            <nav class="main-nav">
+                <a href="{% url 'home' %}" class="nav-link">Home</a>
+                <a href="{% url 'book_list' %}" class="nav-link">Browse Books</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'my_reading_list' %}" class="nav-link">My Reading List</a>
+                {% endif %}
+            </nav>
+        </div>
+        <div class="nav-right">
+            {% if user.is_authenticated %}
+                <div class="dropdown">
+                    <button class="dropdown-trigger">
+                        <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=random" 
+                             alt="{{ user.username }}" 
+                             class="avatar">
+                        <span>{{ user.username }}</span>
+                        <span class="icon">▼</span>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="{% url 'profile' user_id=user.id %}" class="dropdown-item">
+                            <span class="icon">👤</span> My Profile
+                        </a>
+                        <a href="{% url 'my_reading_list' %}" class="dropdown-item">
+                            <span class="icon">📚</span> Reading List
+                        </a>
+                        <a href="{% url 'add_book' %}" class="dropdown-item">
+                            <span class="icon">＋</span> Add Book
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'logout' %}" class="dropdown-item text-danger">
+                            <span class="icon">🚪</span> Logout
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-login">Login</a>
+                <a href="{% url 'signup' %}" class="btn-signup">Sign up</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="message {{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="footer-wave">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220">
+            <path fill="var(--footer-bg)" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,106.7C960,117,1056,139,1152,138.7C1248,139,1344,117,1392,106.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+        </svg>
+    </div>
+    <div class="footer-content">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>📚 Book Club</h3>
+                    <p>A friendly place to discover, share, and discuss great books.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link">📘 Facebook</a>
+                        <a href="#" class="social-link">📸 Instagram</a>
+                        <a href="#" class="social-link">🐦 Twitter</a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'book_list' %}">Browse Books</a></li>
+                        {% if user.is_authenticated %}
+                        <li><a href="{% url 'my_reading_list' %}">My Reading List</a></li>
+                        {% else %}
+                        <li><a href="{% url 'signup' %}">Join Us</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <ul>
+                        <li>📝 Book Reviews</li>
+                        <li>📚 Reading Lists</li>
+                        <li>⭐ Book Recommendations</li>
+                        <li>👥 Community Ratings</li>
+                    </ul>
+                </div>
+                <div class="footer-section contact-form">
+                    <h3>Contact Us</h3>
+                    <form class="footer-contact-form">
+                        <input type="email" placeholder="Your email" class="footer-input" required>
+                        <textarea placeholder="Your message" class="footer-input" required rows="3"></textarea>
+                        <button type="submit" class="footer-submit">Send Message</button>
+                    </form>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; {% now "Y" %} Book Club. A small college project built with ❤️</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

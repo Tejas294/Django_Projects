@@ -1,0 +1,100 @@
+{% extends 'reviews/base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+  <div class="book-detail">
+    <img src="{{ book.cover_url }}" alt="{{ book.title }} cover" onerror="this.src='/static/reviews/default_cover.png'">
+    <div>
+      <h2>{{ book.title }}</h2>
+      <p class="author">{{ book.author }}</p>
+      {% if book.publication_year %}
+      <p class="year">Published: {{ book.publication_year }}</p>
+      {% endif %}
+      <p class="rating">Average: {{ book.average_rating }} / 5</p>
+      
+      {% if book.genres.exists %}
+      <div class="genres">
+        <h4>Genres:</h4>
+        <div class="tag-list">
+          {% for genre in book.genres.all %}
+          <span class="genre-tag">{{ genre.name }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      
+      {% if book.tags.exists %}
+      <div class="tags">
+        <h4>Tags:</h4>
+        <div class="tag-list">
+          {% for tag in book.tags.all %}
+          <span class="tag">{{ tag.name }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      
+      <p class="description">{{ book.description }}</p>
+
+      <div class="actions">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'toggle_reading_list' book.pk %}" style="display:inline">
+            {% csrf_token %}
+            {% if in_list %}
+              <button class="btn small">Remove from My List</button>
+            {% else %}
+              <button class="btn small">Add to My List</button>
+            {% endif %}
+          </form>
+
+          <form method="post" action="{% url 'set_status' book.pk %}" style="display:inline; margin-left:8px">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="to_read">
+            <button class="btn small">To Read</button>
+          </form>
+          <form method="post" action="{% url 'set_status' book.pk %}" style="display:inline; margin-left:4px">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="reading">
+            <button class="btn small">Reading</button>
+          </form>
+          <form method="post" action="{% url 'set_status' book.pk %}" style="display:inline; margin-left:4px">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="read">
+            <button class="btn small">Read</button>
+          </form>
+        {% else %}
+          <p><a href="/login/">Log in</a> to add to your list or set status.</p>
+        {% endif %}
+      </div>
+
+      <hr>
+
+      {% if user.is_authenticated %}
+        <form method="post" action="" style="margin-top:12px">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <input type="hidden" name="review_submit" value="1">
+          <button class="btn">Add review</button>
+        </form>
+      {% else %}
+        <p><a href="/login/">Log in</a> to leave a review.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <h3>Reviews</h3>
+  <ul class="reviews">
+    {% for r in reviews %}
+      <li>
+        <strong>{{ r.user.username }}</strong> — {{ r.rating }} / 5
+        <p>{{ r.comment }}</p>
+      </li>
+    {% empty %}
+      <li>No reviews yet. Be the first!</li>
+    {% endfor %}
+  </ul>
+
+  {% if user_status %}
+    <p>Your status: <strong>{{ user_status|title }}</strong></p>
+  {% endif %}
+
+{% endblock %}

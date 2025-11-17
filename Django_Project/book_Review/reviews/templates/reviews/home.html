@@ -1,0 +1,119 @@
+{% extends 'reviews/base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="welcome-section">
+            <h1>Welcome to Book Club!</h1>
+            <p class="lead">Discover great books loved by our community.</p>
+        </div>
+        <div class="quote-carousel">
+            <div class="quote-slide active">
+                <blockquote>
+                    "That's the thing about books. They let you travel without moving your feet."
+                    <cite>Jhumpa Lahiri</cite>
+                </blockquote>
+            </div>
+            <div class="quote-slide">
+                <blockquote>
+                    "A reader lives a thousand lives before he dies. The man who never reads lives only one."
+                    <cite>George R.R. Martin</cite>
+                </blockquote>
+            </div>
+            <div class="quote-slide">
+                <blockquote>
+                    "Books are a uniquely portable magic."
+                    <cite>Stephen King</cite>
+                </blockquote>
+            </div>
+            <div class="quote-dots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="recommendation-section">
+        <h2>Highly Rated Books ({{ min_rating }}+ Stars)</h2>
+        <p class="subtitle">Books our readers love the most</p>
+        
+        <div class="grid">
+            {% for book in recommended_books %}
+            <div class="card">
+                <img src="{{ book.cover_url|default:'/static/reviews/default_cover.png' }}" 
+                     alt="{{ book.title }} cover" 
+                     onerror="this.src='/static/reviews/default_cover.png'">
+                <h3><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></h3>
+                <p class="author">by {{ book.author }}</p>
+                <p class="rating">Rating: {{ book.avg_rating|floatformat:1 }} / 5</p>
+                {% if user.is_authenticated %}
+                    {% if book in user_reading_list.books.all %}
+                        <div class="reading-list-badge">
+                            <span>📚 In Reading List</span>
+                        </div>
+                    {% endif %}
+                {% endif %}
+                <p class="review-count">({{ book.review_count }} review{{ book.review_count|pluralize }})</p>
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'toggle_reading_list' book.pk %}" style="display:inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="btn small">Add to Reading List</button>
+                </form>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <p>No highly rated books yet. Be the first to rate a book!</p>
+                {% if user.is_authenticated %}
+                <a href="{% url 'add_book' %}" class="btn">Add a Book</a>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn">Login to Add Books</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="cta-section">
+        {% if user.is_authenticated %}
+        <h3>Want to contribute?</h3>
+        <p>Share your favorite books with the community!</p>
+        <a href="{% url 'add_book' %}" class="btn">Add a Book</a>
+        {% else %}
+        <h3>Join our community!</h3>
+        <p>Rate books, create reading lists, and share recommendations.</p>
+        <a href="{% url 'signup' %}" class="btn">Sign Up Now</a>
+        {% endif %}
+    </div>
+</div>
+<!-- Carousel script: controls slides and dots -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const slides = document.querySelectorAll('.quote-slide');
+    const dots = document.querySelectorAll('.dot');
+    if (!slides.length) return;
+    let current = 0;
+
+    function show(n) {
+        slides.forEach(s => s.classList.remove('active'));
+        dots.forEach(d => d.classList.remove('active'));
+        slides[n].classList.add('active');
+        if (dots[n]) dots[n].classList.add('active');
+    }
+
+    function next() {
+        current = (current + 1) % slides.length;
+        show(current);
+    }
+
+    // dot click handlers
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { current = i; show(i); }));
+
+    // auto-advance every 5s
+    setInterval(next, 5000);
+});
+</script>
+{% endblock %}

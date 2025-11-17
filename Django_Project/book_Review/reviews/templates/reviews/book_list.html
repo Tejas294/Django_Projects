@@ -1,0 +1,53 @@
+{% extends 'reviews/base.html' %}
+{% block title %}Books{% endblock %}
+{% block content %}
+<div class="container">
+    <!-- Search Form -->
+    <div class="search-container">
+        <form method="get" action="{% url 'book_list' %}" class="search-form">
+            <input type="text" name="q" placeholder="Search books..." value="{{ query }}" class="search-input">
+            <button type="submit" class="btn">Search</button>
+        </form>
+    </div>
+
+    <div class="header-actions">
+        <h2>{% if query %}Search Results{% else %}All Books{% endif %}</h2>
+        {% if user.is_authenticated %}
+            <a href="{% url 'add_book' %}" class="btn">Add New Book</a>
+        {% endif %}
+    </div>
+
+    <div class="grid">
+        {% for book in books %}
+            <div class="card small">
+                <img src="{{ book.cover_url }}" alt="{{ book.title }} cover" onerror="this.src='/static/reviews/default_cover.png'">
+                <h3><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></h3>
+                <p class="author">{{ book.author }}</p>
+                <p class="rating">{{ book.average_rating }} / 5</p>
+                {% if user.is_authenticated %}
+                    <div class="card-actions">
+                        <a href="{% url 'edit_book' book.pk %}" class="btn small">Edit</a>
+                        <form method="post" action="{% url 'toggle_reading_list' book.pk %}" style="display:inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            {% if book in user_reading_list.books.all %}
+                                <button class="btn small danger">Remove from List</button>
+                            {% else %}
+                                <button class="btn small">Add to List</button>
+                            {% endif %}
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p class="no-results">
+                {% if query %}
+                    No books found matching your search.
+                {% else %}
+                    No books available yet.
+                {% endif %}
+            </p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

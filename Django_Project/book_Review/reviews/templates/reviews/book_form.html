@@ -1,0 +1,39 @@
+{% extends 'reviews/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card">
+        <h2>{{ title }}</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                <small class="text-muted">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                <div class="error-message">
+                    {{ field.errors }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn">Save</button>
+        </form>
+
+        <div class="tips">
+            <h3>Tips for Adding Books:</h3>
+            <ul>
+                <li>Make sure to check if the book already exists before adding</li>
+                <li>Include the full author name for better search results</li>
+                <li>Add a clear description to help other readers</li>
+                <li>Book cover URLs should be direct links to image files (jpg, png)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

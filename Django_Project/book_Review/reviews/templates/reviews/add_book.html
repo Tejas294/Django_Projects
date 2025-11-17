@@ -1,0 +1,22 @@
+{% extends 'reviews/base.html' %}
+{% block title %}Add New Book{% endblock %}
+{% block content %}
+  <h2>Add New Book</h2>
+  <div class="form-card">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn">Add Book</button>
+    </form>
+  </div>
+
+  <div class="tips">
+    <h3>Tips for adding books:</h3>
+    <ul>
+      <li>Make sure the book title and author are spelled correctly</li>
+      <li>Add a clear, informative description to help other readers</li>
+      <li>For the cover URL, you can find book covers on sites like Amazon or Goodreads (right-click the cover and copy image address)</li>
+      <li>If you don't have a cover URL, leave it blank and a default cover will be used</li>
+    </ul>
+  </div>
+{% endblock %}

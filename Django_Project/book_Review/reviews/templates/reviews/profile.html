@@ -1,0 +1,21 @@
+{% extends 'reviews/base.html' %}
+{% block title %}Profile: {{ user_profile.user.username }}{% endblock %}
+{% block content %}
+  <h2>{{ user_profile.user.username }}</h2>
+  <p>Followers: {{ user_profile.user.followers.count }} | Following: {{ user_profile.following.count }}</p>
+  {% if user.is_authenticated and user.id != user_profile.user.id %}
+    <form method="post" action="{% url 'follow_user' user_profile.user.id %}">
+      {% csrf_token %}
+      <button class="btn">Toggle Follow</button>
+    </form>
+  {% endif %}
+
+  <h3>Reading Lists</h3>
+  <ul>
+    {% for rl in reading_lists %}
+      <li>{{ rl.name }} ({{ rl.books.count }})</li>
+    {% empty %}
+      <li>No reading lists.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}
